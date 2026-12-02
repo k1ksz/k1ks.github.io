@@ -1,0 +1,153 @@
+/* ---------- Сброс ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #000;
+  overflow: hidden;
+  color: #fff;
+}
+
+/* ---------- Затемнение фона (бывший .overlay) ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.92) 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- Карточка входа ---------- */
+.login-card {
+  position: relative;
+  z-index: 2;
+  max-width: 420px;
+  width: calc(100% - 32px);
+  margin: 0 auto;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 40px 32px 32px;
+  background: rgba(15, 15, 15, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Логотип ---------- */
+.logo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.logo-mark {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: #000;
+  background: linear-gradient(135deg, #fff 0%, #b8b8b8 100%);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.15);
+}
+
+.logo h1 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- Кнопки ---------- */
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 20px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  color: #fff;
+}
+
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* Google — светлая */
+.btn-google {
+  background: #fff;
+  color: #1a1a1a;
+  border-color: #fff;
+}
+.btn-google:hover { box-shadow: 0 8px 24px rgba(255, 255, 255, 0.2); }
+
+/* Apple — чёрная */
+.btn-apple {
+  background: #000;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.btn-apple:hover {
+  background: #111;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* GitHub — тёмно-серая */
+.btn-github {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.btn-github:hover {
+  background: #2a2a2d;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Сноска ---------- */
+.footnote {
+  margin-top: 24px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 32px 22px 24px;
+    border-radius: 16px;
+  }
+  .logo h1 { font-size: 20px; }
+  .btn { font-size: 14px; padding: 12px 16px; }
+}
