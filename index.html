@@ -11,9 +11,9 @@
 </head>
 <body>
 
-  <!-- ============================================================
-       ЭКРАН 1: Логин (как в самом начале)
-       ============================================================ -->
+  <div class="bg-glow"></div>
+
+  <!-- ЭКРАН 1: ЛОГИН -->
   <main class="login-card" id="loginView" hidden>
     <div class="logo">
       <div class="logo-mark">s</div>
@@ -21,7 +21,6 @@
       <p class="subtitle">Войдите, чтобы продолжить</p>
     </div>
 
-    <!-- Email / Пароль -->
     <form class="email-form" id="emailForm" novalidate>
       <div class="field">
         <input type="email" id="emailInput" placeholder="Email" autocomplete="email" required />
@@ -38,7 +37,6 @@
 
     <div class="divider"><span>или</span></div>
 
-    <!-- OAuth -->
     <div class="buttons">
       <button class="btn btn-google" data-provider="Google">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -68,9 +66,7 @@
     <p class="footnote">Нажимая «Войти», вы соглашаетесь с условиями сервиса и политикой конфиденциальности.</p>
   </main>
 
-  <!-- ============================================================
-       ЭКРАН 2: Профиль (аккуратный)
-       ============================================================ -->
+  <!-- ЭКРАН 2: ПРОФИЛЬ -->
   <main class="login-card profile-card" id="profileView" hidden>
     <div class="profile-header">
       <div class="avatar-wrap">
@@ -101,7 +97,24 @@
       </div>
     </dl>
 
-    <div class="profile-actions">
+    <!-- Блок для работы с базой данных -->
+    <div class="data-section" style="margin-top: 24px; text-align: left;">
+      <h3 style="font-size: 16px; margin-bottom: 12px; color: #b8c0ff; text-align: center;">Мои записи</h3>
+      
+      <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+        <input type="text" id="itemTitle" placeholder="Заголовок" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid rgba(109, 92, 255, 0.3); background: rgba(255,255,255,0.05); color: #fff;">
+        <input type="text" id="itemDesc" placeholder="Описание" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid rgba(109, 92, 255, 0.3); background: rgba(255,255,255,0.05); color: #fff;">
+      </div>
+      <button class="btn btn-email" id="addItemBtn" style="margin-bottom: 16px;">Добавить запись</button>
+
+      <div id="itemsList" style="display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
+        <!-- Сюда будут выводиться записи -->
+      </div>
+    </div>
+
+    <div class="profile-actions" style="flex-direction: column; gap: 10px; margin-top: 24px;">
+      <button class="btn btn-email" id="pushBtn">Включить уведомления</button>
+      <button class="btn btn-logout" id="pushOffBtn" hidden style="color: #ff5c7a; border-color: rgba(255, 92, 122, 0.4);">Выключить уведомления</button>
       <button class="btn btn-logout" id="logoutBtn">Выйти</button>
     </div>
   </main>
@@ -110,148 +123,6 @@
     <div class="spinner"></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, signInWithPopup, GoogleAuthProvider, GithubAuthProvider,
-      OAuthProvider, onAuthStateChanged, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-       // ====== Конфигурация Firebase ======
-    const firebaseConfig = {
-      apiKey: "AIzaSyACmzAd6nJs87LHbDuQArFMo_eRViWz8k8",
-      authDomain: "github-ef205.firebaseapp.com",
-      projectId: "github-ef205",
-      storageBucket: "github-ef205.firebasestorage.app",
-      messagingSenderId: "447003356172",
-      appId: "1:447003356172:web:7a8d47f053428056cb1229"
-    };
-
-    const app  = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-    const $ = (id) => document.getElementById(id);
-    const loginView   = $('loginView');
-    const profileView = $('profileView');
-    const loading     = $('loading');
-
-    function showToast(message, type = 'info') {
-      const t = document.createElement('div');
-      t.className = 'toast toast-' + type;
-      t.textContent = message;
-      document.body.appendChild(t);
-      setTimeout(() => t.classList.add('show'), 10);
-      setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 3000);
-    }
-
-    function showScreen(user) {
-      loading.style.display = 'none';
-      if (user) {
-        $('userName').textContent  = user.displayName || 'Пользователь';
-        $('userEmail').textContent = user.email || '—';
-        
-        if (user.photoURL) {
-          $('userPhoto').src = user.photoURL;
-          $('userPhoto').hidden = false;
-          $('avatarLetter').hidden = true;
-        } else {
-          $('avatarLetter').textContent = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
-          $('avatarLetter').hidden = false;
-          $('userPhoto').hidden = true;
-        }
-
-        const providers = { 'google.com': 'Google', 'github.com': 'GitHub', 'apple.com': 'Apple', 'password': 'Email' };
-        const pId = user.providerData[0]?.providerId || 'password';
-        $('userProvider').textContent = providers[pId] || pId;
-        
-        $('userUid').textContent = user.uid;
-        $('userVerified').textContent = user.emailVerified ? 'Да' : 'Нет';
-        
-        const formatDate = (ts) => ts ? new Date(ts).toLocaleString('ru-RU', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}) : '—';
-        $('userCreated').textContent = formatDate(user.metadata?.creationTime);
-        $('userLastLogin').textContent = formatDate(user.metadata?.lastSignInTime);
-
-        loginView.hidden = true;
-        profileView.hidden = false;
-      } else {
-        profileView.hidden = true;
-        loginView.hidden = false;
-      }
-    }
-
-    const providers = { 
-      Google: () => new GoogleAuthProvider(), 
-      GitHub: () => new GithubAuthProvider(), 
-      Apple: () => { const p = new OAuthProvider('apple.com'); p.addScope('email'); return p; } 
-    };
-    
-    document.querySelectorAll('.btn[data-provider]').forEach(btn => {
-      btn.onclick = async () => {
-        const original = btn.innerHTML;
-        btn.innerHTML = '<span>Подключение…</span>';
-        btn.disabled = true;
-        try {
-          await signInWithPopup(auth, providers[btn.dataset.provider]());
-          showToast('Успешный вход', 'success');
-        } catch (e) {
-          showToast('Ошибка входа', 'error');
-        } finally { btn.innerHTML = original; btn.disabled = false; }
-      };
-    });
-
-    const validate = () => {
-      const email = $('emailInput').value.trim();
-      const pass = $('passwordInput').value;
-      if (!email || pass.length < 6) {
-        showToast('Пароль должен быть от 6 символов', 'error');
-        return null;
-      }
-      return { email, pass };
-    };
-
-    $('loginBtn').onclick = async (e) => {
-      e.preventDefault();
-      const data = validate();
-      if (!data) return;
-      $('loginBtn').textContent = '...';
-      try {
-        await signInWithEmailAndPassword(auth, data.email, data.pass);
-        showToast('Вход выполнен', 'success');
-        $('emailForm').reset();
-      } catch (e) {
-        showToast('Неверный логин или пароль', 'error');
-      } finally { $('loginBtn').textContent = 'Войти'; }
-    };
-
-    $('registerBtn').onclick = async (e) => {
-      e.preventDefault();
-      const data = validate();
-      if (!data) return;
-      $('registerBtn').textContent = '...';
-      try {
-        const res = await createUserWithEmailAndPassword(auth, data.email, data.pass);
-        await updateProfile(res.user, { displayName: data.email.split('@')[0] });
-        showToast('Аккаунт создан!', 'success');
-        $('emailForm').reset();
-      } catch (e) {
-        showToast('Ошибка (возможно email занят)', 'error');
-      } finally { $('registerBtn').textContent = 'Регистрация'; }
-    };
-
-    $('resetBtn').onclick = async () => {
-      const email = $('emailInput').value.trim();
-      if(!email) return showToast('Введите email', 'error');
-      try {
-        await sendPasswordResetEmail(auth, email);
-        showToast('Письмо отправлено', 'success');
-      } catch(e) { showToast('Ошибка', 'error'); }
-    };
-
-    $('emailForm').onsubmit = (e) => { e.preventDefault(); $('loginBtn').click(); };
-    $('logoutBtn').onclick = () => { signOut(auth); showToast('Вы вышли'); };
-
-    onAuthStateChanged(auth, showScreen);
-  </script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
